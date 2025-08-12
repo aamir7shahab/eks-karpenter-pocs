@@ -1,0 +1,29 @@
+# EKS + Karpenter POC Prompt Sheet
+
+Copy-paste any prompt below into ChatGPT to get a full, detailed, step-by-step guide for that specific scenario.  
+Prompts assume:
+- Cluster created via `eksctl`
+- Karpenter installed (NodePools/EC2NodeClasses, IRSA, multi-AZ)
+- Prometheus/Grafana or CloudWatch available for metrics
+
+Cluster groups:  
+**A = Base Karpenter** | **B = Strict Spot** | **C = GPU** | **D = Comparative** | **E = Custom AMI/LT**
+
+| #  | Scenario | Cluster | Prompt (copy-paste) |
+|----|----------|---------|---------------------|
+| 1  | Fast scale-out for sudden workloads | A | `You are aware my EKS cluster is created via eksctl with Karpenter installed, NodePools set for multi-arch (x86_64 + arm64), Spot + On-Demand allowed, IRSA enabled, multi-AZ networking, and Grafana/Prometheus for metrics. Give me detailed step-by-step instructions to run a POC for "Fast scale-out for sudden workloads" — starting from deploying a baseline app, triggering a sudden burst (0→100 replicas), measuring pod pending time, node provisioning time, and comparing to an MNG baseline.` |
+| 2  | HPA-driven burst scaling | A | `Given my eksctl-based EKS cluster with Karpenter installed and HPA support, provide a step-by-step procedure to run a POC for "HPA-driven burst scaling" — include workload creation, load generation, metric triggers, observing scale-out and scale-in, and how to measure HPA reaction time, node creation, and consolidation.` |
+| 3  | VPA rightsizing (observe → auto) | A | `In my eksctl-built EKS cluster with Karpenter, explain step-by-step how to run a POC for "VPA rightsizing" — starting with recommend mode, then enabling auto mode, observing changes in pod requests, node replacements, and improvements in utilization and cost.` |
+| 4  | Cost reduction with Spot + consolidation | A | `With my eksctl-based EKS + Karpenter cluster (Spot enabled, consolidation policy set), give me exact steps to run a POC for "Cost reduction with Spot + consolidation" — include setup, steady load deployment, observation of Spot usage, evictions, cost savings, and SLO checks.` |
+| 5  | Right-sizing nodes to pods (bin-packing) | A | `On my eksctl + Karpenter EKS cluster, provide a step-by-step POC plan for "Right-sizing nodes to pods" — deploy mixed workloads, allow broad instance families, measure utilization, and confirm improved bin-packing efficiency.` |
+| 6  | Cost-aware vertical change (node replacement) | A | `Using my eksctl + Karpenter cluster, guide me through a POC for "Cost-aware vertical change" — simulate a workload shift from CPU-heavy to memory-heavy, observe Karpenter's automatic node replacement to better-fitting instance types, and measure impact.` |
+| 7  | Mixed architecture/OS (x86_64 + arm64, Bottlerocket) | A | `For my eksctl-built EKS + Karpenter cluster, give a detailed procedure for a POC of "Mixed architecture/OS" — include NodePool setup for multiple AMI families, arch-specific workloads, correct placement validation, and perf/$ comparison.` |
+| 8  | Workload-aware placement across AZs | A | `With my multi-AZ eksctl EKS + Karpenter cluster, write a detailed step-by-step guide for "Workload-aware placement across AZs" — configure topologySpreadConstraints, simulate AZ disruption, verify even distribution and failover behavior.` |
+| 9  | Per-team guardrails with multiple Provisioners | A | `In my eksctl EKS + Karpenter environment, explain step-by-step how to run "Per-team guardrails" POC — multiple NodePools, namespaces, ResourceQuotas, team-specific taints/labels, and policy compliance checks.` |
+| 10 | GPU burst for ML/Inference | C | `In my eksctl EKS cluster with Karpenter and the NVIDIA device plugin installed, provide a detailed procedure for a POC on "GPU burst for ML/Inference" — create a tainted GPU NodePool, deploy GPU workloads on-demand, measure spin-up time, GPU utilization, and idle reduction after job completion.` |
+| 11 | Time-boxed batch jobs (ETL, nightly) | A | `Using my eksctl-based EKS cluster with Karpenter, detail how to run a POC for "Time-boxed batch jobs" — CronJobs with TTLAfterFinished, verify nodes scale to zero after completion, and measure idle minutes.` |
+| 12 | Custom AMIs & LaunchTemplates | E | `In my eksctl-built EKS cluster with Karpenter, give me detailed steps to run a POC for "Custom AMIs & LaunchTemplates" — build or select a hardened AMI, create a Launch Template, configure EC2NodeClass to use it, deploy workloads, validate CIS/security compliance, and compare performance.` |
+| 13 | Spot interruption handling (Karpenter vs NTH) | A | `For my eksctl-built EKS + Karpenter cluster with Spot, write detailed steps for a POC on "Spot interruption handling" — simulate 2-minute AWS interruption notices, observe Karpenter's drain/replace behavior, optionally compare with AWS Node Termination Handler, and measure MTTR.` |
+| 14 | Spot capacity unavailable (ICE) – fallback | A | `On my eksctl + Karpenter cluster with Spot fallback enabled, guide me step-by-step to run "Spot capacity unavailable (ICE) fallback" — force ICE, observe On-Demand scheduling, later consolidation back to Spot, and measure pending pods and cost change.` |
+| 15 | Failure-fast strict Spot mode | B | `My EKS cluster is created via eksctl with Karpenter installed, but NodePool is Spot-only (no fallback). Give me detailed steps to run a POC for "Failure-fast strict Spot mode" — include setting capacity constraints to induce no Spot availability, verifying workloads remain pending, and setting up alerting.` |
+| 16 | Compare with EKS MNG & Fargate | D | `I want to compare scale time, cost, and utilization between EKS Managed Node Groups, Karpenter, and Fargate. Give me detailed steps to set up three identical eksctl clusters (MNG-only, Karpenter, Fargate), run identical workloads, collect metrics, and generate a comparison report.` |
